@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canvas Drawing</title>
+  <style>
+    body, html {
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: black;
+    }
+    canvas {
+      border: 1px solid white;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="drawingCanvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('drawingCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Set canvas dimensions
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    let drawing = false;
+    let points = [];
+
+    // Event listeners for drawing
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+
+    function startDrawing(e) {
+      drawing = true;
+      points.push(createPoint(e));
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      points.push(createPoint(e));
+    }
+
+    function stopDrawing() {
+      drawing = false;
+    }
+
+    function createPoint(e) {
+      return {
+        x: e.clientX,
+        y: e.clientY,
+        size: 5
+      };
+    }
+
+    function updatePoints() {
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+      points = points.map(point => {
+        const dx = centerX - point.x;
+        const dy = centerY - point.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const speed = 0.05;
+
+        return {
+          x: point.x + dx * speed,
+          y: point.y + dy * speed,
+          size: Math.max(0, point.size - 0.1)
+        };
+      }).filter(point => point.size > 0.1);
+    }
+
+    function drawPoints() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'white';
+      points.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, point.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function animate() {
+      updatePoints();
+      drawPoints();
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
